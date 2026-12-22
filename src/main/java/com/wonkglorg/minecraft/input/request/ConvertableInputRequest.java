@@ -4,13 +4,12 @@ import com.wonkglorg.minecraft.input.InputRequest;
 import com.wonkglorg.minecraft.input.chat.parse.InputParser;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
 
 import java.util.UUID;
 import java.util.function.Consumer;
 
 @SuppressWarnings({"unchecked", "unused"})
-public abstract class ConvertableInputRequest<T, E extends Event, R extends InputRequest<T, E, R>> extends InputRequest<T, E, R>{
+public abstract class ConvertableInputRequest<T, R extends InputRequest<T, R>> extends InputRequest<T, R>{
 	
 	protected InputParser<T> parser;
 	

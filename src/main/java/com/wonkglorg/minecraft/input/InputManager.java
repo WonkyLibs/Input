@@ -15,7 +15,7 @@ import java.util.UUID;
 
 public record InputManager(Plugin plugin){
 	private static InputManager manager;
-	private static final EnumMap<RequestType, Map<UUID, InputRequest<?, ?, ?>>> activeInputRequests = new EnumMap<>(RequestType.class);
+	private static final EnumMap<RequestType, Map<UUID, InputRequest<?, ?>>> activeInputRequests = new EnumMap<>(RequestType.class);
 	
 	static {
 		for(var request : RequestType.values()){
@@ -42,8 +42,8 @@ public record InputManager(Plugin plugin){
 		return manager;
 	}
 	
-	public void registerInputRequest(InputRequest<?, ?, ?> request) {
-		Map<UUID, InputRequest<?, ?, ?>> requests = activeInputRequests.get(request.getRequestType());
+	public void registerInputRequest(InputRequest<?, ?> request) {
+		Map<UUID, InputRequest<?, ?>> requests = activeInputRequests.get(request.getRequestType());
 		
 		if(requests.containsKey(request.getPlayerUuid())){
 			throw new IllegalStateException("Player already has an active request of type " + request.getRequestType());
@@ -57,7 +57,7 @@ public record InputManager(Plugin plugin){
 	 *
 	 * @param request
 	 */
-	public void unRegisterInputRequest(InputRequest<?, ?, ?> request) {
+	public void unRegisterInputRequest(InputRequest<?, ?> request) {
 		request.cancelTimeoutTask();
 		activeInputRequests.get(request.getRequestType()).remove(request.getPlayerUuid());
 	}
@@ -65,7 +65,7 @@ public record InputManager(Plugin plugin){
 	/**
 	 * Unregisters an input request forcefully, should only be used if not done via internal InputRequests
 	 */
-	public void forceUnRegisterInputRequest(InputRequest<?, ?, ?> request) {
+	public void forceUnRegisterInputRequest(InputRequest<?, ?> request) {
 		request.submitForceCancel();
 		request.cancelTimeoutTask();
 		activeInputRequests.get(request.getRequestType()).remove(request.getPlayerUuid());
@@ -86,7 +86,7 @@ public record InputManager(Plugin plugin){
 		return !activeInputRequests.get(type).isEmpty();
 	}
 	
-	public InputRequest<?, ?, ?> getRequest(RequestType type, UUID user) {
+	public InputRequest<?, ?> getRequest(RequestType type, UUID user) {
 		return activeInputRequests.get(type).get(user);
 	}
 	
