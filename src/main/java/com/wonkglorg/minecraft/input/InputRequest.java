@@ -8,7 +8,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.ApiStatus.Internal;
 
@@ -19,7 +18,7 @@ import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 
 @SuppressWarnings({"unchecked", "unused"})
-public abstract class InputRequest<T, E extends Event, R extends InputRequest<T, E, ?>>{
+public abstract class InputRequest<T, R extends InputRequest<T, ?>>{
 	@Getter
 	private final RequestType requestType;
 	@Getter
@@ -142,10 +141,11 @@ public abstract class InputRequest<T, E extends Event, R extends InputRequest<T,
 	}
 	
 	/**
-	 * Do not call this manually! this gets called by the library itself when handling inputs
+	 * Define any values or temp systems that should be cleaned up before the request is removed either due to failure or success
 	 */
-	@Internal
-	protected abstract void handleEvent(E event);
+	protected void cleanUp(Player player) {
+	
+	}
 	
 	protected boolean filter(Player player, T value) {
 		if(filter == null){
@@ -169,6 +169,7 @@ public abstract class InputRequest<T, E extends Event, R extends InputRequest<T,
 		if(failure != null){
 			failure.accept(reason, player);
 		}
+		cleanUp(player);
 		InputManager.getInstance().unRegisterInputRequest(this);
 	}
 	
@@ -176,6 +177,7 @@ public abstract class InputRequest<T, E extends Event, R extends InputRequest<T,
 		if(success != null){
 			success.accept(player, value);
 		}
+		cleanUp(player);
 		InputManager.getInstance().unRegisterInputRequest(this);
 	}
 	
@@ -190,24 +192,34 @@ public abstract class InputRequest<T, E extends Event, R extends InputRequest<T,
 		}
 	}
 	
+	protected void handleInput(Player player, T value) {
+		handleInput(null, player, value);
+	}
+	
 	protected void handleInput(Cancellable event, Player player, T value) {
 		try{
 			if(!filter(player, value)){
 				incrementFailedAttemptsAndCheck(player);
 				submitFilterDeny(player, value);
 				if(cancelEventOnWrongInput){
-					event.setCancelled(true);
+					if(event != null){
+						event.setCancelled(true);
+					}
 				}
 				return;
 			}
 			
 			submitSuccess(player, value);
-			event.setCancelled(true);
-		} catch(Exception ex){
-			if(cancelEventOnWrongInput){
+			if(event != null){
 				event.setCancelled(true);
 			}
-			incrementFailedAttemptsAndCheck(player);
+		} catch(Exception ex){
+			if(cancelEventOnWrongInput){
+				if(event != null){
+					event.setCancelled(true);
+				}
+				incrementFailedAttemptsAndCheck(player);
+			}
 		}
 	}
 	
